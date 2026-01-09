@@ -1,0 +1,590 @@
+@import "tailwindcss";
+
+/* Custom fantasy theme colors */
+:root {
+  --color-parchment: #f4e4bc;
+  --color-parchment-dark: #d4c4a0;
+  --color-ink: #2c1810;
+  --color-blood: #8b0000;
+  --color-gold: #c9a227;
+  --color-gold-light: #e8c547;
+  --color-stone: #4a4a4a;
+  --color-stone-dark: #2a2a2a;
+  --color-torch: #ff6b35;
+  --color-torch-glow: rgba(255, 107, 53, 0.3);
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-body: 'Crimson Text', Georgia, serif;
+}
+
+/* Fantasy-themed scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-stone-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-stone);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+/* Base styles */
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: #1a1a2e;
+  color: #e8e8e8;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fantasy typography */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, .heading {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* Text glow effects */
+.text-glow-gold {
+  text-shadow: 0 0 10px rgba(201, 162, 39, 0.5), 0 0 20px rgba(201, 162, 39, 0.3);
+}
+
+.text-glow-torch {
+  text-shadow: 0 0 10px rgba(255, 107, 53, 0.5), 0 0 20px rgba(255, 107, 53, 0.3);
+}
+
+/* Fantasy button styles */
+.btn-fantasy {
+  background: linear-gradient(180deg, #4a3728 0%, #2c1810 100%);
+  border: 2px solid var(--color-gold);
+  color: var(--color-parchment);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  transition: all 0.2s ease;
+}
+
+.btn-fantasy:hover {
+  background: linear-gradient(180deg, #5a4738 0%, #3c2820 100%);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.5);
+}
+
+.btn-fantasy:active {
+  transform: translateY(1px);
+}
+
+/* Panel styles */
+.panel-dark {
+  background: linear-gradient(180deg, #2a2a3e 0%, #1a1a2e 100%);
+  border: 1px solid #3a3a4e;
+  border-radius: 8px;
+}
+
+/* HP Bar styles */
+.hp-bar-bg {
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hp-bar-fill {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.hp-bar-fill.low {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.hp-bar-fill.critical {
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+}
+
+/* Dice roll animation */
+@keyframes dice-roll {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(90deg) scale(1.1); }
+  50% { transform: rotate(180deg) scale(1); }
+  75% { transform: rotate(270deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.dice-rolling {
+  animation: dice-roll 0.5s ease-in-out;
+}
+
+/* Token glow for selected */
+.token-selected {
+  filter: drop-shadow(0 0 8px var(--color-gold));
+}
+
+/* Map grid styles */
+.map-grid {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px);
+}
+
+/* Enhanced HP bar with inset effect */
+.hp-bar-enhanced {
+  background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+  border: 1px solid #333;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.hp-bar-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Torch flicker animation */
+@keyframes torch-flicker {
+  0%, 100% { opacity: 1; }
+  25% { opacity: 0.85; }
+  50% { opacity: 0.95; }
+  75% { opacity: 0.8; }
+}
+
+.torch-flicker {
+  animation: torch-flicker 0.3s ease-in-out infinite;
+}
+
+/* Floating dust particles */
+@keyframes float-dust {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-20px) translateX(10px);
+    opacity: 0.6;
+  }
+}
+
+.dust-particle {
+  animation: float-dust 4s ease-in-out infinite;
+}
+
+/* Parchment texture effect */
+.parchment-bg {
+  background:
+    linear-gradient(135deg, rgba(244, 228, 188, 0.05) 0%, transparent 50%),
+    linear-gradient(225deg, rgba(244, 228, 188, 0.03) 0%, transparent 50%),
+    linear-gradient(180deg, #2a2a3e 0%, #1a1a2e 100%);
+}
+
+/* Panel glow on hover */
+.panel-glow {
+  transition: box-shadow 0.3s ease;
+}
+
+.panel-glow:hover {
+  box-shadow: 0 0 20px rgba(201, 162, 39, 0.15);
+}
+
+/* Sidebar tab active glow */
+.tab-active-glow {
+  box-shadow: inset 0 -2px 10px rgba(201, 162, 39, 0.3);
+}
+
+/* Welcome screen background */
+.welcome-bg {
+  background:
+    radial-gradient(ellipse at top, rgba(201, 162, 39, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, rgba(30, 30, 50, 1) 0%, transparent 70%),
+    linear-gradient(180deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%);
+}
+
+/* Stone texture overlay */
+.stone-texture {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+}
+
+/* Damage flash animation */
+@keyframes damage-flash {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: rgba(239, 68, 68, 0.3); }
+}
+
+.damage-flash {
+  animation: damage-flash 0.3s ease-out;
+}
+
+/* Heal flash animation */
+@keyframes heal-flash {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: rgba(34, 197, 94, 0.3); }
+}
+
+.heal-flash {
+  animation: heal-flash 0.3s ease-out;
+}
+
+/* Map transition fade */
+@keyframes map-fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.map-fade-in {
+  animation: map-fade-in 0.5s ease-out;
+}
+
+/* Custom cursor styles */
+.cursor-gauntlet {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23c9a227'%3E%3Cpath d='M12 2L8 6v4l-4 4v6h4l4-4h4l4-4V6l-4-4h-4z'/%3E%3C/svg%3E"), auto;
+}
+
+/* ==========================================
+   ORNATE PANEL & D&D STYLE COMPONENTS
+   ========================================== */
+
+/* Ornate panel with corner decorations */
+.panel-ornate {
+  position: relative;
+  background: linear-gradient(180deg, rgba(30, 30, 46, 0.95) 0%, rgba(20, 20, 35, 0.98) 100%);
+  border: 2px solid #4a4a5a;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, 0.3),
+    0 4px 20px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.panel-ornate::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Corner decorations */
+.corner-decoration {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.corner-decoration::before,
+.corner-decoration::after {
+  content: '';
+  position: absolute;
+  background: var(--color-gold);
+}
+
+.corner-decoration::before {
+  width: 16px;
+  height: 2px;
+}
+
+.corner-decoration::after {
+  width: 2px;
+  height: 16px;
+}
+
+.corner-tl { top: 8px; left: 8px; }
+.corner-tl::before { top: 0; left: 0; }
+.corner-tl::after { top: 0; left: 0; }
+
+.corner-tr { top: 8px; right: 8px; }
+.corner-tr::before { top: 0; right: 0; }
+.corner-tr::after { top: 0; right: 0; }
+
+.corner-bl { bottom: 8px; left: 8px; }
+.corner-bl::before { bottom: 0; left: 0; }
+.corner-bl::after { bottom: 0; left: 0; }
+
+.corner-br { bottom: 8px; right: 8px; }
+.corner-br::before { bottom: 0; right: 0; }
+.corner-br::after { bottom: 0; right: 0; }
+
+/* D&D Stat block style */
+.stat-block {
+  background: linear-gradient(180deg, rgba(40, 35, 30, 0.9) 0%, rgba(30, 25, 20, 0.95) 100%);
+  border-top: 3px solid var(--color-gold);
+  border-bottom: 3px solid var(--color-gold);
+  position: relative;
+  padding: 1rem;
+}
+
+.stat-block::before,
+.stat-block::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-gold) 20%, var(--color-gold) 80%, transparent 100%);
+}
+
+.stat-block::before { top: 4px; }
+.stat-block::after { bottom: 4px; }
+
+/* Decorative divider */
+.divider-ornate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 1rem 0;
+}
+
+.divider-ornate::before,
+.divider-ornate::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 39, 0.5) 50%, transparent 100%);
+}
+
+.divider-ornate-icon {
+  color: var(--color-gold);
+  font-size: 0.75rem;
+}
+
+/* Enhanced fantasy input */
+.input-fantasy {
+  background: linear-gradient(180deg, rgba(15, 15, 25, 0.9) 0%, rgba(20, 20, 35, 0.9) 100%);
+  border: 1px solid #3a3a4a;
+  border-radius: 4px;
+  color: #e8e8e8;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.input-fantasy:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.3),
+    0 0 0 2px rgba(201, 162, 39, 0.2);
+}
+
+.input-fantasy::placeholder {
+  color: #6a6a7a;
+  font-style: italic;
+}
+
+/* Medieval tab styling */
+.tab-medieval {
+  position: relative;
+  padding: 0.625rem 1.25rem;
+  background: linear-gradient(180deg, #2a2a3e 0%, #1e1e2e 100%);
+  border: 1px solid #3a3a4a;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  color: #8a8a9a;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.tab-medieval:hover {
+  background: linear-gradient(180deg, #3a3a4e 0%, #2a2a3e 100%);
+  color: #c8c8d8;
+}
+
+.tab-medieval.active {
+  background: linear-gradient(180deg, #3a3a4e 0%, #2a2a3e 100%);
+  border-color: var(--color-gold);
+  border-top-width: 2px;
+  color: var(--color-gold);
+  box-shadow: 0 2px 0 0 #2a2a3e;
+}
+
+.tab-medieval.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #2a2a3e;
+}
+
+/* Role selection card */
+.role-card {
+  position: relative;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(30, 30, 45, 0.8) 0%, rgba(20, 20, 35, 0.9) 100%);
+  border: 2px solid #3a3a4a;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.role-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(201, 162, 39, 0.05) 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.role-card:hover::before {
+  opacity: 1;
+}
+
+.role-card:hover {
+  border-color: #5a5a6a;
+  transform: translateY(-1px);
+}
+
+.role-card.selected {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 15px rgba(201, 162, 39, 0.2);
+}
+
+.role-card.selected::before {
+  opacity: 1;
+  background: linear-gradient(180deg, transparent 0%, rgba(201, 162, 39, 0.1) 100%);
+}
+
+/* Enhanced fantasy button */
+.btn-fantasy-lg {
+  position: relative;
+  background: linear-gradient(180deg, #5a4530 0%, #3a2818 50%, #2a1a10 100%);
+  border: 2px solid var(--color-gold);
+  color: var(--color-parchment);
+  padding: 1rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.btn-fantasy-lg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.btn-fantasy-lg:hover {
+  background: linear-gradient(180deg, #6a5540 0%, #4a3828 50%, #3a2818 100%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(201, 162, 39, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.btn-fantasy-lg:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Section header with flourish */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  color: var(--color-gold);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.5) 0%, transparent 100%);
+}
+
+/* Info grid styling */
+.info-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+}
+
+.info-grid dt {
+  color: #8a8a9a;
+  font-size: 0.875rem;
+}
+
+.info-grid dd {
+  color: #e8e8e8;
+  font-weight: 500;
+}
+
+/* Shimmer effect for loading/emphasis */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 162, 39, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}

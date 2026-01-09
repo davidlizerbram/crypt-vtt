@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "sessions": {
+      "$sessionId": {
+        ".read": true,
+        ".write": true,
+        "players": {
+          "$playerId": {
+            ".read": true,
+            ".write": true
+          }
+        },
+        "gameState": {
+          ".read": true,
+          ".write": true
+        },
+        "messages": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    }
+  }
+}
