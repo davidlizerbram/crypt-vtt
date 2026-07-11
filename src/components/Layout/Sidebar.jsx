@@ -55,7 +55,7 @@ const tabs = [
   { id: 'gm', label: 'GM' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onClose, isMobile }) {
   const game = useGame();
   const dispatch = useGameDispatch();
 
@@ -83,13 +83,30 @@ export default function Sidebar() {
         className="absolute inset-0 bg-cover bg-center opacity-[0.04] pointer-events-none"
         style={{ backgroundImage: 'url(/bg-battle.png)' }}
       />
+
+      {/* Mobile header with close button */}
+      {isMobile && (
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700 relative z-10">
+          <span className="text-amber-400 font-display font-semibold">Menu</span>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded transition-colors"
+            aria-label="Close menu"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
+
       {/* Tabs */}
       <div className="flex border-b border-slate-700 relative z-10">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => dispatch({ type: 'SET_SIDEBAR_TAB', payload: tab.id })}
-            className={`flex-1 px-2 py-3 transition-all duration-200 flex items-center justify-center ${
+            className={`flex-1 px-2 py-3 transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-1 ${
               game.sidebarTab === tab.id
                 ? 'bg-slate-700/90 text-amber-400 border-b-2 border-amber-400 tab-active-glow'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 border-b-2 border-transparent'
@@ -97,6 +114,7 @@ export default function Sidebar() {
             title={tab.label}
           >
             {icons[tab.id]}
+            <span className="text-[10px] sm:hidden">{tab.label}</span>
           </button>
         ))}
       </div>

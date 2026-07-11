@@ -75,17 +75,34 @@ export default function Token({ token, isSelected, isGM, gridSize, onDragStart, 
   // Determine if this token can be dragged
   const canDrag = isGM || token.isPlayerControlled;
 
-  // Token color based on type
-  const getTokenColor = () => {
-    if (token.color) return token.color;
-    if (token.type === 'player') return '#22c55e';
-    if (token.type === 'enemy') return '#ef4444';
-    if (token.type === 'npc') return '#3b82f6';
-    if (token.type === 'item') return '#f59e0b';
-    return '#6b7280';
+  // Helper to lighten/darken a hex color
+  const adjustColor = (hex, amount) => {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+    const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+    const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+    return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
   };
 
-  const tokenColor = getTokenColor();
+  // Token colors based on type - returns gradient colors for 3D effect
+  const getTokenColors = () => {
+    if (token.color) {
+      return {
+        main: token.color,
+        light: adjustColor(token.color, 40),
+        dark: adjustColor(token.color, -40),
+        rim: '#fcd34d'
+      };
+    }
+    if (token.type === 'player') return { main: '#22c55e', light: '#4ade80', dark: '#15803d', rim: '#fcd34d' };
+    if (token.type === 'enemy') return { main: '#ef4444', light: '#f87171', dark: '#b91c1c', rim: '#1e1e1e' };
+    if (token.type === 'npc') return { main: '#3b82f6', light: '#60a5fa', dark: '#1d4ed8', rim: '#c9a227' };
+    if (token.type === 'item') return { main: '#f59e0b', light: '#fbbf24', dark: '#b45309', rim: '#fef3c7' };
+    return { main: '#6b7280', light: '#9ca3af', dark: '#4b5563', rim: '#d1d5db' };
+  };
+
+  const tokenColors = getTokenColors();
+  const tokenColor = tokenColors.main;
 
   return (
     <Group
@@ -128,21 +145,34 @@ export default function Token({ token, isSelected, isGM, gridSize, onDragStart, 
         </>
       )}
 
-      {/* Token body - outer ring for depth */}
+      {/* Token shadow for depth */}
       <Circle
-        radius={tokenSize / 2 + 1}
-        fill="#1a1a1a"
-        shadowColor="black"
-        shadowBlur={8}
-        shadowOpacity={0.6}
-        shadowOffsetY={2}
+        radius={tokenSize / 2 + 2}
+        x={2}
+        y={3}
+        fill="rgba(0,0,0,0.5)"
+        listening={false}
       />
 
-      {/* Token body - main circle */}
+      {/* Outer metallic rim */}
+      <Circle
+        radius={tokenSize / 2 + 2}
+        fillRadialGradientStartPoint={{ x: -tokenSize / 4, y: -tokenSize / 4 }}
+        fillRadialGradientEndPoint={{ x: tokenSize / 4, y: tokenSize / 4 }}
+        fillRadialGradientStartRadius={0}
+        fillRadialGradientEndRadius={tokenSize}
+        fillRadialGradientColorStops={[0, tokenColors.rim, 0.5, '#3a3a3a', 1, '#1a1a1a']}
+      />
+
+      {/* Token body - main circle with gradient */}
       <Circle
         radius={tokenSize / 2}
-        fill={tokenColor}
-        stroke={isSelected ? '#c9a227' : '#2a2a2a'}
+        fillRadialGradientStartPoint={{ x: -tokenSize / 4, y: -tokenSize / 4 }}
+        fillRadialGradientEndPoint={{ x: tokenSize / 3, y: tokenSize / 3 }}
+        fillRadialGradientStartRadius={0}
+        fillRadialGradientEndRadius={tokenSize}
+        fillRadialGradientColorStops={[0, tokenColors.light, 0.4, tokenColors.main, 1, tokenColors.dark]}
+        stroke={isSelected ? '#c9a227' : tokenColors.rim}
         strokeWidth={isSelected ? 3 : 2}
       />
 
@@ -163,8 +193,8 @@ export default function Token({ token, isSelected, isGM, gridSize, onDragStart, 
         </Group>
       ) : (
         <Text
-          text={token.icon || token.name?.charAt(0) || '?'}
-          fontSize={token.icon ? 20 : 16}
+          text={token.icon || (token.type === 'enemy' ? '💀' : token.type === 'npc' ? '👤' : token.name?.charAt(0)?.toUpperCase() || '?')}
+          fontSize={token.icon ? 22 : (token.type === 'enemy' || token.type === 'npc') ? 20 : 18}
           fill="white"
           fontStyle="bold"
           align="center"
@@ -172,17 +202,29 @@ export default function Token({ token, isSelected, isGM, gridSize, onDragStart, 
           width={tokenSize}
           height={tokenSize}
           x={-tokenSize / 2}
-          y={-tokenSize / 2 + (token.icon ? 4 : 6)}
+          y={-tokenSize / 2 + (token.icon || token.type === 'enemy' || token.type === 'npc' ? 5 : 7)}
+          shadowColor="black"
+          shadowBlur={2}
+          shadowOpacity={0.8}
         />
       )}
 
-      {/* Inner highlight for depth */}
+      {/* Inner highlight for 3D depth */}
       <Arc
-        angle={160}
-        innerRadius={0}
-        outerRadius={tokenSize / 2 - 3}
-        fill="rgba(255, 255, 255, 0.1)"
-        rotation={-100}
+        angle={140}
+        innerRadius={tokenSize / 4}
+        outerRadius={tokenSize / 2 - 2}
+        fill="rgba(255, 255, 255, 0.15)"
+        rotation={-110}
+      />
+
+      {/* Bottom shadow crescent */}
+      <Arc
+        angle={120}
+        innerRadius={tokenSize / 4}
+        outerRadius={tokenSize / 2 - 2}
+        fill="rgba(0, 0, 0, 0.15)"
+        rotation={50}
       />
 
       {/* HP Bar (if token has HP and is not an item) */}
@@ -277,14 +319,38 @@ export default function Token({ token, isSelected, isGM, gridSize, onDragStart, 
         </Group>
       )}
 
-      {/* Dead indicator (not for items) */}
+      {/* Dead indicator - big red X (not for items) */}
       {token.hp?.current <= 0 && !isItem && (
-        <Text
-          text="💀"
-          fontSize={24}
-          x={-12}
-          y={-12}
-        />
+        <Group>
+          {/* X shadow for depth */}
+          <Text
+            text="✕"
+            fontSize={tokenSize * 1.2}
+            x={-tokenSize / 2 + 3}
+            y={-tokenSize / 2 + 3}
+            width={tokenSize}
+            height={tokenSize}
+            align="center"
+            verticalAlign="middle"
+            fill="rgba(0,0,0,0.5)"
+            fontStyle="bold"
+          />
+          {/* Red X */}
+          <Text
+            text="✕"
+            fontSize={tokenSize * 1.2}
+            x={-tokenSize / 2}
+            y={-tokenSize / 2}
+            width={tokenSize}
+            height={tokenSize}
+            align="center"
+            verticalAlign="middle"
+            fill="#dc2626"
+            stroke="#7f1d1d"
+            strokeWidth={2}
+            fontStyle="bold"
+          />
+        </Group>
       )}
     </Group>
   );

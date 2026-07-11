@@ -13,12 +13,12 @@ export default function GMPanel() {
   const [createSubTab, setCreateSubTab] = useState('monster');
 
   const tabs = [
-    { id: 'rooms', label: 'Rooms' },
-    { id: 'monsters', label: 'Spawn' },
-    { id: 'npcs', label: 'NPCs' },
-    { id: 'create', label: 'Create' },
-    { id: 'library', label: 'Library' },
-    { id: 'fog', label: 'Fog' }
+    { id: 'rooms', label: 'Rooms', icon: '\uD83C\uDFF0' },
+    { id: 'monsters', label: 'Spawn', icon: '\uD83D\uDC79' },
+    { id: 'npcs', label: 'NPCs', icon: '\uD83D\uDC64' },
+    { id: 'create', label: 'Create', icon: '\u2728' },
+    { id: 'library', label: 'Library', icon: '\uD83D\uDCDA' },
+    { id: 'fog', label: 'Fog', icon: '\uD83C\uDF2B\uFE0F' }
   ];
 
   return (
@@ -29,13 +29,15 @@ export default function GMPanel() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 px-2 py-2.5 text-xs font-display tracking-wide transition-all ${
+            title={tab.label}
+            className={`flex-1 px-1 py-2 text-[10px] font-display tracking-wide transition-all flex flex-col items-center gap-0.5 ${
               activeTab === tab.id
                 ? 'bg-slate-700/50 text-amber-400 border-b-2 border-amber-400'
                 : 'text-slate-500 hover:text-slate-300 hover:bg-slate-700/30 border-b-2 border-transparent'
             }`}
           >
-            {tab.label}
+            <span className="text-sm">{tab.icon}</span>
+            <span className="truncate w-full text-center">{tab.label}</span>
           </button>
         ))}
       </div>

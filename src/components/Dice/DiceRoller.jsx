@@ -174,7 +174,7 @@ export default function DiceRoller() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setModifier(m => m - 1)}
-            className="w-10 h-10 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-slate-200 font-bold text-lg transition-colors"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-slate-200 font-bold text-lg transition-colors"
           >
             −
           </button>
@@ -182,11 +182,11 @@ export default function DiceRoller() {
             type="number"
             value={modifier}
             onChange={(e) => setModifier(parseInt(e.target.value) || 0)}
-            className="flex-1 px-3 py-2 input-fantasy text-center font-display text-lg"
+            className="flex-1 px-3 py-2 min-h-[44px] input-fantasy text-center font-display text-lg"
           />
           <button
             onClick={() => setModifier(m => m + 1)}
-            className="w-10 h-10 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-slate-200 font-bold text-lg transition-colors"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg text-slate-200 font-bold text-lg transition-colors"
           >
             +
           </button>
@@ -198,13 +198,13 @@ export default function DiceRoller() {
         <div className="section-header mb-2">
           <h2 className="text-xs">Quick Roll</h2>
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {diceTypes.map(({ sides, color, border }) => (
             <button
               key={sides}
               onClick={() => handleQuickRoll(sides)}
               disabled={isRolling}
-              className={`py-3 rounded-lg font-bold text-white font-display tracking-wide
+              className={`py-3 sm:py-3 min-h-[44px] rounded-lg font-bold text-white font-display tracking-wide text-sm sm:text-base
                 bg-gradient-to-b ${color} border ${border}
                 transition-all hover:scale-105 hover:shadow-lg hover:brightness-110
                 active:scale-95 disabled:opacity-50 disabled:hover:scale-100`}
@@ -249,7 +249,7 @@ export default function DiceRoller() {
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => handleAbilityCheck('Attack', modifier)}
-            className="py-2.5 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
+            className="py-2.5 min-h-[44px] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
           >
             Attack
           </button>
@@ -258,19 +258,19 @@ export default function DiceRoller() {
               const result = parseDiceExpression(`2d6${modifier >= 0 ? '+' : ''}${modifier}`);
               sendRollToChat(result, 'Damage');
             }}
-            className="py-2.5 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
+            className="py-2.5 min-h-[44px] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
           >
             Damage (2d6)
           </button>
           <button
             onClick={() => handleAbilityCheck('Saving Throw', modifier)}
-            className="py-2.5 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
+            className="py-2.5 min-h-[44px] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
           >
             Save
           </button>
           <button
             onClick={() => handleAbilityCheck('Initiative', modifier)}
-            className="py-2.5 bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
+            className="py-2.5 min-h-[44px] bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 text-sm font-display tracking-wide transition-colors"
           >
             Initiative
           </button>

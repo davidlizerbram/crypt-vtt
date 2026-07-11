@@ -3,7 +3,7 @@ import { useGame, useGameDispatch } from '../../context/GameContext';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { maps, getMapOrder } from '../../data/maps';
 
-export default function Header() {
+export default function Header({ onToggleSidebar, sidebarOpen }) {
   const game = useGame();
   const dispatch = useGameDispatch();
   const multiplayer = useMultiplayer();
@@ -30,16 +30,19 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-gradient-to-b from-slate-800 to-slate-850 border-b-2 border-slate-700 px-4 py-2 flex items-center justify-between relative">
+    <header className="bg-gradient-to-b from-slate-800 to-slate-850 border-b-2 border-slate-700 px-2 sm:px-4 py-2 flex items-center justify-between relative">
       {/* Subtle gold accent line */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" />
 
       {/* Left: Title and role */}
-      <div className="flex items-center gap-4">
-        <h1 className="text-amber-400 font-semibold text-lg font-display tracking-wide text-glow-gold">
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <h1 className="text-amber-400 font-semibold text-base sm:text-lg font-display tracking-wide text-glow-gold hidden sm:block">
           Crypt of the Fallen Knight
         </h1>
-        <div className={`flex items-center gap-2 px-3 py-1 rounded-sm ${
+        <h1 className="text-amber-400 font-semibold text-base font-display tracking-wide text-glow-gold sm:hidden">
+          CotFK
+        </h1>
+        <div className={`hidden sm:flex items-center gap-2 px-3 py-1 rounded-sm ${
           game.isGM
             ? 'bg-amber-900/30 border border-amber-600/50'
             : 'bg-blue-900/30 border border-blue-600/50'
@@ -51,14 +54,16 @@ export default function Header() {
           <span className="text-slate-500 text-xs">|</span>
           <span className="text-slate-300 text-xs font-body">{game.playerName}</span>
         </div>
+        {/* Mobile role indicator */}
+        <span className={`sm:hidden w-2.5 h-2.5 rounded-full ${game.isGM ? 'bg-amber-400' : 'bg-blue-400'}`} title={game.isGM ? 'Game Master' : 'Player'} />
       </div>
 
       {/* Center: Map navigation */}
-      <div className="flex items-center gap-1 bg-slate-900/50 rounded px-2 py-1 border border-slate-700">
+      <div className="flex items-center gap-1 bg-slate-900/50 rounded px-1 sm:px-2 py-1 border border-slate-700">
         <button
           onClick={handlePrevMap}
           disabled={mapOrder.indexOf(game.currentMap) === 0}
-          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-slate-700/50 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-400 disabled:hover:bg-transparent"
+          className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-slate-700/50 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-400 disabled:hover:bg-transparent"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -68,7 +73,7 @@ export default function Header() {
         <select
           value={game.currentMap}
           onChange={(e) => handleMapChange(e.target.value)}
-          className="bg-transparent border-none px-3 py-1 text-slate-200 font-display text-sm tracking-wide focus:outline-none focus:ring-0 cursor-pointer min-w-[180px] text-center"
+          className="bg-transparent border-none px-1 sm:px-3 py-1 text-slate-200 font-display text-xs sm:text-sm tracking-wide focus:outline-none focus:ring-0 cursor-pointer min-w-[80px] sm:min-w-[180px] text-center"
         >
           {mapOrder.map((mapId) => (
             <option key={mapId} value={mapId} className="bg-slate-800">
@@ -80,7 +85,7 @@ export default function Header() {
         <button
           onClick={handleNextMap}
           disabled={mapOrder.indexOf(game.currentMap) === mapOrder.length - 1}
-          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-slate-700/50 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-400 disabled:hover:bg-transparent"
+          className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:bg-slate-700/50 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-slate-400 disabled:hover:bg-transparent"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -89,8 +94,9 @@ export default function Header() {
       </div>
 
       {/* Right: Quick info, multiplayer, and reset */}
-      <div className="flex items-center gap-4 text-sm">
-        <div className="flex items-center gap-3 text-slate-400 font-body">
+      <div className="flex items-center gap-2 sm:gap-4 text-sm">
+        {/* Desktop-only stats */}
+        <div className="hidden sm:flex items-center gap-3 text-slate-400 font-body">
           <span className="flex items-center gap-1">
             <svg className="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
@@ -107,17 +113,17 @@ export default function Header() {
           )}
         </div>
 
-        {/* Multiplayer status */}
+        {/* Multiplayer status - simplified on mobile */}
         {multiplayer.isOnline && (
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 px-2 py-1 bg-green-900/30 border border-green-700/50 rounded">
               <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              <span className="text-green-400 text-xs font-display">Online</span>
+              <span className="hidden sm:inline text-green-400 text-xs font-display">Online</span>
               <span className="text-slate-500 text-xs">
                 ({multiplayer.players.filter(p => p.online).length})
               </span>
             </div>
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <button
                 onClick={() => setShowShareMenu(!showShareMenu)}
                 className="px-3 py-1 bg-blue-900/30 border border-blue-700/50 text-blue-400 rounded text-xs font-display tracking-wide hover:bg-blue-900/50 hover:border-blue-600 transition-all"
@@ -169,11 +175,28 @@ export default function Header() {
                 window.location.reload();
               }
             }}
-            className="px-3 py-1.5 bg-red-900/20 border border-red-800/50 text-red-400 rounded text-xs font-display tracking-wide hover:bg-red-900/40 hover:border-red-700 transition-all"
+            className="hidden sm:block px-3 py-1.5 bg-red-900/20 border border-red-800/50 text-red-400 rounded text-xs font-display tracking-wide hover:bg-red-900/40 hover:border-red-700 transition-all"
           >
             Reset
           </button>
         )}
+
+        {/* Mobile menu button */}
+        <button
+          onClick={onToggleSidebar}
+          className="md:hidden w-9 h-9 flex items-center justify-center text-slate-300 hover:text-amber-400 hover:bg-slate-700/50 rounded transition-colors"
+          aria-label="Toggle sidebar"
+        >
+          {sidebarOpen ? (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          )}
+        </button>
       </div>
     </header>
   );

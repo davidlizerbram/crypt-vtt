@@ -13,6 +13,20 @@ import {
 import { rollD20 } from '../../utils/diceParser';
 import InventoryPanel from './InventoryPanel';
 
+// Token color options for easy identification
+const TOKEN_COLORS = [
+  { id: 'green', color: '#22c55e', name: 'Green' },
+  { id: 'blue', color: '#3b82f6', name: 'Blue' },
+  { id: 'purple', color: '#8b5cf6', name: 'Purple' },
+  { id: 'pink', color: '#ec4899', name: 'Pink' },
+  { id: 'orange', color: '#f97316', name: 'Orange' },
+  { id: 'yellow', color: '#eab308', name: 'Yellow' },
+  { id: 'cyan', color: '#06b6d4', name: 'Cyan' },
+  { id: 'red', color: '#ef4444', name: 'Red' },
+  { id: 'teal', color: '#14b8a6', name: 'Teal' },
+  { id: 'indigo', color: '#6366f1', name: 'Indigo' },
+];
+
 export default function CharacterSheet({ characterId }) {
   const game = useGame();
   const dispatch = useGameDispatch();
@@ -48,24 +62,24 @@ export default function CharacterSheet({ characterId }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="col-span-2">
+      <div className="flex flex-col sm:grid sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="sm:col-span-2">
           <input
             type="text"
             value={character.name}
             onChange={(e) => updateCharacter({ name: e.target.value })}
-            className="w-full text-2xl font-bold bg-transparent border-b border-slate-600 text-slate-200 focus:outline-none focus:border-amber-500"
+            className="w-full text-xl sm:text-2xl font-bold bg-transparent border-b border-slate-600 text-slate-200 focus:outline-none focus:border-amber-500"
           />
-          <div className="flex gap-4 mt-2 text-sm">
+          <div className="flex flex-wrap gap-2 sm:gap-4 mt-2 text-sm">
             <div>
               <span className="text-slate-500">Race: </span>
               <input
                 type="text"
                 value={character.race || ''}
                 onChange={(e) => updateCharacter({ race: e.target.value })}
-                className="bg-transparent border-b border-slate-700 text-slate-300 focus:outline-none focus:border-amber-500"
+                className="w-20 sm:w-auto bg-transparent border-b border-slate-700 text-slate-300 focus:outline-none focus:border-amber-500"
               />
             </div>
             <div>
@@ -74,7 +88,7 @@ export default function CharacterSheet({ characterId }) {
                 type="text"
                 value={character.class || ''}
                 onChange={(e) => updateCharacter({ class: e.target.value })}
-                className="bg-transparent border-b border-slate-700 text-slate-300 focus:outline-none focus:border-amber-500"
+                className="w-20 sm:w-auto bg-transparent border-b border-slate-700 text-slate-300 focus:outline-none focus:border-amber-500"
               />
             </div>
             <div>
@@ -90,14 +104,44 @@ export default function CharacterSheet({ characterId }) {
             </div>
           </div>
         </div>
-        <div className="text-right">
-          <div className="text-slate-500 text-sm">Proficiency Bonus</div>
-          <div className="text-2xl font-bold text-amber-400">{formatModifier(profBonus)}</div>
+        <div className="flex sm:block sm:text-right space-x-4 sm:space-x-0 sm:space-y-2">
+          <div>
+            <div className="text-slate-500 text-sm">Proficiency Bonus</div>
+            <div className="text-xl sm:text-2xl font-bold text-amber-400">{formatModifier(profBonus)}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Token Color Picker */}
+      <div className="bg-slate-700/50 rounded p-3">
+        <div className="text-xs text-slate-500 uppercase mb-2">Token Color</div>
+        <div className="flex flex-wrap gap-2">
+          {TOKEN_COLORS.map(({ id, color, name }) => (
+            <button
+              key={id}
+              onClick={() => {
+                updateCharacter({ tokenColor: color });
+                // Also update any existing token for this character
+                const token = game.tokens.find(t => t.characterId === characterId);
+                if (token) {
+                  dispatch({
+                    type: 'UPDATE_TOKEN',
+                    payload: { id: token.id, color }
+                  });
+                }
+              }}
+              className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
+                character.tokenColor === color ? 'border-white ring-2 ring-amber-400' : 'border-slate-600'
+              }`}
+              style={{ backgroundColor: color }}
+              title={name}
+            />
+          ))}
         </div>
       </div>
 
       {/* Ability Scores */}
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {abilities.map(({ id, name, abbr }) => {
           const score = character.abilities?.[id] || 10;
           const mod = getAbilityModifier(score);
@@ -152,9 +196,9 @@ export default function CharacterSheet({ characterId }) {
       </div>
 
       {/* Combat stats and Skills in columns */}
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         {/* Left column: Combat */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <h3 className="text-sm font-semibold text-amber-400 border-b border-slate-700 pb-1">Combat</h3>
 
           {/* HP */}
@@ -243,7 +287,7 @@ export default function CharacterSheet({ characterId }) {
         {/* Right column: Skills */}
         <div>
           <h3 className="text-sm font-semibold text-amber-400 border-b border-slate-700 pb-1 mb-2">Skills</h3>
-          <div className="space-y-1 max-h-96 overflow-y-auto">
+          <div className="space-y-1 max-h-64 sm:max-h-96 overflow-y-auto">
             {skills.map(skill => {
               const abilityScore = character.abilities?.[skill.ability] || 10;
               const isProficient = character.proficiencies?.skills?.includes(skill.id);

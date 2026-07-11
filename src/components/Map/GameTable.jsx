@@ -126,6 +126,32 @@ export default function GameTable() {
     !t.mapId || t.mapId === game.currentMap
   );
 
+  // Get selected token
+  const selectedToken = game.selectedTokenId
+    ? mapTokens.find(t => t.id === game.selectedTokenId)
+    : null;
+
+  // Handle delete token
+  const handleDeleteToken = () => {
+    if (selectedToken && game.isGM) {
+      dispatch({ type: 'REMOVE_TOKEN', payload: selectedToken.id });
+    }
+  };
+
+  // Handle HP change for selected token
+  const handleTokenHPChange = (change) => {
+    if (selectedToken && selectedToken.hp && game.isGM) {
+      const newHP = Math.max(0, Math.min(selectedToken.hp.max, selectedToken.hp.current + change));
+      dispatch({
+        type: 'UPDATE_TOKEN',
+        payload: {
+          id: selectedToken.id,
+          hp: { ...selectedToken.hp, current: newHP }
+        }
+      });
+    }
+  };
+
   if (!currentMap) {
     return (
       <div ref={containerRef} className="w-full h-full flex items-center justify-center text-slate-400">
@@ -294,6 +320,44 @@ export default function GameTable() {
           Fit
         </button>
       </div>
+
+      {/* Selected token controls (GM only) */}
+      {selectedToken && game.isGM && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-slate-800/95 rounded-lg px-4 py-2 border border-slate-700 shadow-lg flex items-center gap-3">
+          <span className="text-slate-200 font-medium">{selectedToken.name}</span>
+          {selectedToken.hp && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleTokenHPChange(-1)}
+                className="w-7 h-7 bg-red-700 hover:bg-red-600 text-white rounded font-bold transition-colors"
+                title="Damage (-1 HP)"
+              >
+                −
+              </button>
+              <span className={`text-sm font-medium min-w-[60px] text-center ${selectedToken.hp.current <= 0 ? 'text-red-400' : 'text-slate-200'}`}>
+                {selectedToken.hp.current}/{selectedToken.hp.max}
+              </span>
+              <button
+                onClick={() => handleTokenHPChange(1)}
+                className="w-7 h-7 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition-colors"
+                title="Heal (+1 HP)"
+              >
+                +
+              </button>
+            </div>
+          )}
+          <button
+            onClick={handleDeleteToken}
+            className="px-3 py-1 bg-red-600 hover:bg-red-500 text-white rounded text-sm font-medium flex items-center gap-1 transition-colors"
+            title="Delete token"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -306,9 +370,9 @@ function DungeonFloor({ width, height, isCircular, mapId }) {
   // Create pseudo-random but consistent stone pattern based on position
   const getStoneColor = (x, y) => {
     const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-    const variation = (hash - Math.floor(hash)) * 0.15;
-    const base = 0.22 + variation;
-    return `rgb(${Math.floor(base * 255 * 0.8)}, ${Math.floor(base * 255 * 0.8)}, ${Math.floor(base * 255 * 0.9)})`;
+    const variation = (hash - Math.floor(hash)) * 0.12;
+    const base = 0.48 + variation; // Much brighter base
+    return `rgb(${Math.floor(base * 255 * 0.95)}, ${Math.floor(base * 255 * 0.9)}, ${Math.floor(base * 255 * 0.85)})`;
   };
 
   for (let y = 0; y < height; y += tileSize) {
@@ -394,7 +458,7 @@ function DungeonFloor({ width, height, isCircular, mapId }) {
         fillRadialGradientEndPoint={{ x: width/2, y: height/2 }}
         fillRadialGradientStartRadius={0}
         fillRadialGradientEndRadius={Math.max(width, height) * 0.7}
-        fillRadialGradientColorStops={[0, 'transparent', 0.7, 'transparent', 1, 'rgba(0,0,0,0.4)']}
+        fillRadialGradientColorStops={[0, 'transparent', 0.85, 'transparent', 1, 'rgba(0,0,0,0.1)']}
         listening={false}
       />
     </Group>
@@ -485,12 +549,13 @@ function GridOverlay({ width, height, isCircular }) {
 
 // Enhanced map feature renderer with D&D flavor
 function MapFeature({ feature, mapId }) {
-  const x = feature.x * GRID_SIZE;
-  const y = feature.y * GRID_SIZE;
-  const width = (feature.width || 1) * GRID_SIZE;
-  const height = (feature.height || 1) * GRID_SIZE;
+  try {
+    const x = feature.x * GRID_SIZE;
+    const y = feature.y * GRID_SIZE;
+    const width = (feature.width || 1) * GRID_SIZE;
+    const height = (feature.height || 1) * GRID_SIZE;
 
-  switch (feature.type) {
+    switch (feature.type) {
     case 'pillar':
       return (
         <Group x={x} y={y}>
@@ -502,11 +567,11 @@ function MapFeature({ feature, mapId }) {
             y={3}
           />
           {/* Pillar base */}
-          <Circle radius={feature.radius * GRID_SIZE} fill="#2d2d2d" />
+          <Circle radius={feature.radius * GRID_SIZE} fill="#6b6b70" stroke="#505055" strokeWidth={2} />
           {/* Pillar highlight */}
           <Circle
-            radius={feature.radius * GRID_SIZE * 0.8}
-            fill="#3a3a3a"
+            radius={feature.radius * GRID_SIZE * 0.7}
+            fill="#858590"
             x={-2}
             y={-2}
           />
@@ -514,11 +579,11 @@ function MapFeature({ feature, mapId }) {
           <Arc
             angle={180}
             innerRadius={0}
-            outerRadius={feature.radius * GRID_SIZE * 0.6}
-            fill="#4a4a4a"
+            outerRadius={feature.radius * GRID_SIZE * 0.5}
+            fill="#a0a0a8"
             rotation={-90}
-            x={-2}
-            y={-2}
+            x={-3}
+            y={-3}
           />
         </Group>
       );
@@ -530,9 +595,9 @@ function MapFeature({ feature, mapId }) {
           {/* Door frame */}
           <Rect
             width={width}
-            height={12}
-            fill="#2a2015"
-            stroke="#1a1510"
+            height={14}
+            fill="#8b6914"
+            stroke="#6b5010"
             strokeWidth={2}
           />
           {!isOpen && (
@@ -542,14 +607,14 @@ function MapFeature({ feature, mapId }) {
                 x={2}
                 y={2}
                 width={width - 4}
-                height={8}
-                fill="#5a4535"
+                height={10}
+                fill="#a67c52"
               />
               {/* Door bands */}
-              <Line points={[width * 0.25, 2, width * 0.25, 10]} stroke="#3a2a1a" strokeWidth={2} />
-              <Line points={[width * 0.75, 2, width * 0.75, 10]} stroke="#3a2a1a" strokeWidth={2} />
+              <Line points={[width * 0.25, 2, width * 0.25, 12]} stroke="#5a4030" strokeWidth={3} />
+              <Line points={[width * 0.75, 2, width * 0.75, 12]} stroke="#5a4030" strokeWidth={3} />
               {/* Door handle */}
-              <Circle x={width * 0.85} y={6} radius={2} fill="#c9a227" />
+              <Circle x={width * 0.85} y={7} radius={3} fill="#ffd700" stroke="#c9a227" strokeWidth={1} />
             </>
           )}
         </Group>
@@ -629,21 +694,22 @@ function MapFeature({ feature, mapId }) {
           {/* Shadow */}
           <Rect x={4} y={4} width={40} height={50} fill="rgba(0,0,0,0.4)" cornerRadius={3} />
           {/* Throne base */}
-          <Rect width={40} height={50} fill="#3a2a1a" cornerRadius={3} stroke="#2a1a0a" strokeWidth={2} />
+          <Rect width={40} height={50} fill="#6b4a2a" cornerRadius={3} stroke="#8b6914" strokeWidth={3} />
           {/* Throne back */}
-          <Rect x={5} y={-20} width={30} height={25} fill="#4a3a2a" cornerRadius={3} />
+          <Rect x={5} y={-20} width={30} height={25} fill="#8b5a3a" cornerRadius={3} stroke="#c9a227" strokeWidth={2} />
           {/* Throne ornament */}
-          <Circle x={20} y={-12} radius={6} fill="#c9a227" />
+          <Circle x={20} y={-12} radius={8} fill="#ffd700" stroke="#c9a227" strokeWidth={2} />
           {/* Armrests */}
-          <Rect x={-5} y={15} width={10} height={25} fill="#3a2a1a" cornerRadius={2} />
-          <Rect x={35} y={15} width={10} height={25} fill="#3a2a1a" cornerRadius={2} />
+          <Rect x={-5} y={15} width={10} height={25} fill="#6b4a2a" cornerRadius={2} stroke="#8b6914" strokeWidth={1} />
+          <Rect x={35} y={15} width={10} height={25} fill="#6b4a2a" cornerRadius={2} stroke="#8b6914" strokeWidth={1} />
+          {/* Cushion */}
+          <Rect x={5} y={20} width={30} height={20} fill="#8b3a50" cornerRadius={3} />
           {feature.hasOccupant && (
-            <Group x={20} y={20}>
-              {/* Skeleton on throne */}
-              <Circle radius={10} fill={colors.bone} /> {/* Skull */}
-              <Circle x={-3} y={-2} radius={2} fill="#1a1a1a" /> {/* Eye socket */}
-              <Circle x={3} y={-2} radius={2} fill="#1a1a1a" /> {/* Eye socket */}
-              <Line points={[-3, 4, 3, 4]} stroke="#1a1a1a" strokeWidth={1} /> {/* Teeth */}
+            <Group x={20} y={18}>
+              <Circle radius={12} fill={colors.bone} stroke="#a09080" strokeWidth={1} />
+              <Circle x={-4} y={-3} radius={3} fill="#2a2a2a" />
+              <Circle x={4} y={-3} radius={3} fill="#2a2a2a" />
+              <Line points={[-4, 5, 4, 5]} stroke="#2a2a2a" strokeWidth={2} />
             </Group>
           )}
         </Group>
@@ -655,12 +721,12 @@ function MapFeature({ feature, mapId }) {
           {/* Shadow */}
           <Rect x={4} y={4} width={width} height={height} fill="rgba(0,0,0,0.4)" cornerRadius={5} />
           {/* Stone bier */}
-          <Rect width={width} height={height} fill="#3a3a3a" stroke="#4a4a4a" strokeWidth={3} cornerRadius={5} />
+          <Rect width={width} height={height} fill="#707080" stroke="#8080a0" strokeWidth={3} cornerRadius={5} />
           {/* Carved details */}
-          <Line points={[10, 5, width - 10, 5]} stroke="#4a4a4a" strokeWidth={2} />
-          <Line points={[10, height - 5, width - 10, height - 5]} stroke="#4a4a4a" strokeWidth={2} />
+          <Line points={[10, 5, width - 10, 5]} stroke="#9090a0" strokeWidth={2} />
+          <Line points={[10, height - 5, width - 10, height - 5]} stroke="#9090a0" strokeWidth={2} />
           {/* Runes */}
-          <Text text="᛭ ᚱ ᛭" x={width/2 - 15} y={height/2 - 6} fontSize={12} fill="#5a5a6a" />
+          <Text text="᛭ ᚱ ᛭" x={width/2 - 15} y={height/2 - 6} fontSize={12} fill="#c9a227" />
         </Group>
       );
 
@@ -691,24 +757,35 @@ function MapFeature({ feature, mapId }) {
       return (
         <Group x={x} y={y}>
           <Rect x={3} y={3} width={width} height={height} fill="rgba(0,0,0,0.3)" />
-          <Rect width={width} height={height} fill="#2d2d2d" stroke="#3d3d3d" strokeWidth={3} />
+          <Rect width={width} height={height} fill="#606070" stroke="#808090" strokeWidth={3} />
           {/* Steps */}
-          <Rect y={height - 8} width={width} height={8} fill="#353535" />
+          <Rect y={height - 10} width={width} height={10} fill="#707080" stroke="#909090" strokeWidth={1} />
+          <Rect y={height - 5} width={width + 6} x={-3} height={5} fill="#808090" />
         </Group>
       );
 
     case 'display-case':
       return (
         <Group x={x} y={y}>
-          <Rect width={width} height={height} fill={feature.broken ? '#1a1a1a' : '#2a3a4a'} stroke="#3a4a5a" strokeWidth={1} />
+          {/* Case frame */}
+          <Rect width={width} height={height} fill={feature.broken ? '#4a4a4a' : '#5080a0'} stroke={feature.broken ? '#606060' : '#70a0c0'} strokeWidth={2} cornerRadius={2} />
+          {/* Glass effect */}
+          {!feature.broken && (
+            <Rect x={2} y={2} width={width - 4} height={height - 4} fill="rgba(150, 200, 255, 0.3)" cornerRadius={1} />
+          )}
           {feature.broken && (
             <>
-              <Line points={[0, 0, width, height]} stroke="#3a3a3a" strokeWidth={1} />
-              <Line points={[width, 0, 0, height]} stroke="#3a3a3a" strokeWidth={1} />
+              <Line points={[0, 0, width, height]} stroke="#808080" strokeWidth={2} />
+              <Line points={[width, 0, 0, height]} stroke="#808080" strokeWidth={2} />
+              <Line points={[width/2, 0, width/3, height]} stroke="#707070" strokeWidth={1} />
             </>
           )}
+          {/* Treasure glint */}
           {!feature.broken && (
-            <Circle x={width/2} y={height/2} radius={3} fill="#c9a227" /> /* Treasure glint */
+            <>
+              <Circle x={width/2} y={height/2} radius={4} fill="#ffd700" />
+              <Circle x={width/2 - 1} y={height/2 - 1} radius={2} fill="#fff" />
+            </>
           )}
         </Group>
       );
@@ -812,23 +889,29 @@ function MapFeature({ feature, mapId }) {
     case 'bunk':
       return (
         <Group x={x} y={y}>
+          {/* Bed frame */}
           <Rect
             width={width}
             height={height}
-            fill={feature.broken ? '#1a1510' : '#2a2015'}
-            stroke="#3a3025"
-            strokeWidth={1}
+            fill={feature.broken ? '#5a4530' : '#8b6914'}
+            stroke={feature.broken ? '#4a3520' : '#6b5010'}
+            strokeWidth={2}
           />
           {!feature.broken && (
             <>
               {/* Mattress */}
-              <Rect x={2} y={2} width={width - 4} height={height - 4} fill="#3a3530" cornerRadius={2} />
+              <Rect x={3} y={3} width={width - 6} height={height - 6} fill="#7a6a5a" cornerRadius={3} />
+              {/* Blanket */}
+              <Rect x={4} y={4} width={width - 8} height={height - 8} fill="#6b8a6b" cornerRadius={2} />
               {/* Pillow */}
-              <Rect x={3} y={3} width={width * 0.3} height={height - 6} fill="#4a4540" cornerRadius={2} />
+              <Rect x={5} y={5} width={width * 0.25} height={height - 10} fill="#d4c4a0" cornerRadius={3} />
             </>
           )}
           {feature.broken && (
-            <Line points={[0, height/2, width, height/2]} stroke="#2a2015" strokeWidth={2} />
+            <>
+              <Line points={[0, height/2, width, height/2]} stroke="#3a2510" strokeWidth={3} />
+              <Line points={[width * 0.3, 0, width * 0.4, height]} stroke="#3a2510" strokeWidth={2} />
+            </>
           )}
         </Group>
       );
@@ -836,37 +919,56 @@ function MapFeature({ feature, mapId }) {
     case 'weapon-rack':
       return (
         <Group x={x} y={y}>
-          <Rect width={width} height={height} fill="#3a2a1a" stroke="#4a3a2a" strokeWidth={2} cornerRadius={2} />
-          {/* Weapons */}
-          <Line points={[5, height/2, width - 5, height/2]} stroke="#5a5a5a" strokeWidth={3} />
-          <Line points={[width * 0.3, 3, width * 0.3, height - 3]} stroke="#6a6a6a" strokeWidth={2} />
-          <Line points={[width * 0.6, 3, width * 0.6, height - 3]} stroke="#6a6a6a" strokeWidth={2} />
+          {/* Wooden frame */}
+          <Rect width={width} height={height} fill="#8b6914" stroke="#6b5010" strokeWidth={2} cornerRadius={3} />
+          {/* Horizontal bar */}
+          <Line points={[4, height/2, width - 4, height/2]} stroke="#a0a0a0" strokeWidth={4} />
+          {/* Weapons - sword */}
+          <Line points={[width * 0.25, 4, width * 0.25, height - 4]} stroke="#c0c0c0" strokeWidth={3} />
+          <Circle x={width * 0.25} y={height - 6} radius={4} fill="#8b6914" stroke="#c9a227" strokeWidth={1} />
+          {/* Weapons - axe */}
+          <Line points={[width * 0.5, 4, width * 0.5, height - 4]} stroke="#a0a0a0" strokeWidth={3} />
+          <Rect x={width * 0.5 - 6} y={4} width={12} height={8} fill="#707070" />
+          {/* Weapons - spear */}
+          <Line points={[width * 0.75, 4, width * 0.75, height - 4]} stroke="#8b6914" strokeWidth={2} />
+          <Circle x={width * 0.75} y={6} radius={3} fill="#c0c0c0" />
         </Group>
       );
 
     case 'footlocker':
       return (
         <Group x={x} y={y}>
-          <Rect x={2} y={2} width={width} height={height} fill="rgba(0,0,0,0.3)" />
-          <Rect width={width} height={height} fill="#4a3a2a" stroke={feature.locked ? '#c9a227' : '#5a4a3a'} strokeWidth={feature.locked ? 2 : 1} cornerRadius={2} />
+          {/* Shadow */}
+          <Rect x={2} y={2} width={width} height={height} fill="rgba(0,0,0,0.3)" cornerRadius={3} />
+          {/* Chest body */}
+          <Rect width={width} height={height} fill="#8b5a2b" stroke={feature.locked ? '#ffd700' : '#6b4a2a'} strokeWidth={feature.locked ? 3 : 2} cornerRadius={3} />
+          {/* Lid highlight */}
+          <Rect x={2} y={2} width={width - 4} height={height * 0.3} fill="#a67c52" cornerRadius={2} />
+          {/* Metal bands */}
+          <Line points={[0, height * 0.35, width, height * 0.35]} stroke="#707070" strokeWidth={3} />
+          <Line points={[0, height * 0.7, width, height * 0.7]} stroke="#707070" strokeWidth={3} />
           {/* Lock */}
           {feature.locked && (
-            <Circle x={width/2} y={height - 5} radius={4} fill="#c9a227" />
+            <>
+              <Rect x={width/2 - 5} y={height - 10} width={10} height={8} fill="#ffd700" cornerRadius={2} />
+              <Circle x={width/2} y={height - 4} radius={3} fill="#c9a227" />
+            </>
           )}
-          {/* Metal bands */}
-          <Line points={[3, height * 0.3, width - 3, height * 0.3]} stroke="#3a2a1a" strokeWidth={2} />
-          <Line points={[3, height * 0.7, width - 3, height * 0.7]} stroke="#3a2a1a" strokeWidth={2} />
         </Group>
       );
 
     case 'tapestry':
       return (
         <Group x={x} y={y}>
-          <Rect width={8} height={height} fill="#4a2030" stroke="#3a1020" strokeWidth={1} />
-          {/* Tattered edges */}
-          <Line points={[0, height, 4, height - 5, 8, height]} stroke="#3a1020" strokeWidth={1} />
-          {/* Faded imagery */}
-          <Rect x={2} y={height * 0.2} width={4} height={height * 0.3} fill="#5a3040" />
+          {/* Tapestry fabric */}
+          <Rect width={12} height={height} fill="#8b3a50" stroke="#6b2a40" strokeWidth={2} />
+          {/* Gold trim */}
+          <Line points={[0, 0, 12, 0]} stroke="#c9a227" strokeWidth={2} />
+          <Line points={[0, height, 12, height]} stroke="#c9a227" strokeWidth={2} />
+          {/* Faded imagery - heraldic design */}
+          <Rect x={2} y={height * 0.15} width={8} height={height * 0.25} fill="#a64060" />
+          <Circle x={6} y={height * 0.5} radius={4} fill="#c9a227" />
+          <Rect x={3} y={height * 0.65} width={6} height={height * 0.2} fill="#6b2a40" />
         </Group>
       );
 
@@ -914,5 +1016,9 @@ function MapFeature({ feature, mapId }) {
 
     default:
       return null;
+    }
+  } catch (error) {
+    console.error('Error rendering feature:', feature.type, error);
+    return null;
   }
 }
